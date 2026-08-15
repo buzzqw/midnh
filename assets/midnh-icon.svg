@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#172554"/>
+      <stop offset="1" stop-color="#07111f"/>
+    </linearGradient>
+    <linearGradient id="tube" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="0.48" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#0e7490"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="url(#bg)"/>
+  <g transform="translate(25 31)">
+    <path
+      d="M177 58 C145 30 87 27 57 61 C27 95 49 143 96 155
+         C137 166 174 145 178 111 C181 79 152 61 121 65
+         C92 68 77 90 84 112 C91 135 117 138 133 123
+         C144 113 142 98 130 91"
+      fill="none" stroke="#020617" stroke-width="34" stroke-linecap="round"
+      stroke-linejoin="round" opacity="0.7" filter="url(#shadow)"/>
+    <path
+      d="M177 58 C145 30 87 27 57 61 C27 95 49 143 96 155
+         C137 166 174 145 178 111 C181 79 152 61 121 65
+         C92 68 77 90 84 112 C91 135 117 138 133 123
+         C144 113 142 98 130 91"
+      fill="none" stroke="url(#tube)" stroke-width="27" stroke-linecap="round"
+      stroke-linejoin="round"/>
+    <path
+      d="M169 55 C139 35 91 34 64 63 C40 90 56 126 88 139"
+      fill="none" stroke="#cffafe" stroke-width="4" stroke-linecap="round"
+      opacity="0.78"/>
+    <circle cx="177" cy="58" r="9" fill="#a5f3fc"/>
+    <circle cx="130" cy="91" r="6" fill="#0e7490"/>
+  </g>
+</svg>

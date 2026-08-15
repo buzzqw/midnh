@@ -1,0 +1,14 @@
+# Runtime state and local DNS activity
+.midnh/
+
+# Downloaded blocklists and system hosts backups
+hostsman/tmp/
+hostsman/backups/
+
+# User-specific blocklist preferences
+hostsman/allowlist.txt
+hostsman/custom_domains.txt
+
+# Python bytecode
+__pycache__/
+*.py[cod]
