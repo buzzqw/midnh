@@ -1,42 +1,41 @@
 # MIDnH
 
-MIDnH (Multi-layered Internet Defense & Hosts) e' un'applicazione desktop per
-Linux che combina il blocco di domini pubblicitari e di tracciamento a livello
-DNS, `/etc/hosts` e proxy HTTPS opzionale.
+MIDnH (Multi-layered Internet Defense & Hosts) is a Linux desktop application
+that combines ad and tracking-domain blocking through DNS, `/etc/hosts`, and
+an optional HTTPS proxy.
 
-## Funzionalita'
+## Features
 
-- Gestione di blocklist pubbliche, con categorie e download automatico.
-- DNS locale che inoltra le richieste a un provider configurabile e blocca i
-  domini inclusi nelle liste.
-- Applicazione delle liste a `/etc/hosts`, con backup e ripristino.
-- Allowlist di domini che non devono essere bloccati.
-- Tunnel MITM HTTPS opzionale basato su mitmproxy, con profilo browser
-  dedicato e statistiche di traffico.
-- Dashboard e statistiche per richieste DNS e proxy.
+- Public blocklist management, with categories and automatic downloads.
+- A local DNS server that forwards requests to a configurable provider and
+  blocks domains in the active lists.
+- Applying lists to `/etc/hosts`, with backup and restore support.
+- An allowlist for domains that must not be blocked.
+- An optional mitmproxy-based HTTPS tunnel, with a dedicated browser profile
+  and traffic statistics.
+- Dashboard and statistics for DNS and proxy requests.
 
-## Requisiti
+## Requirements
 
 - Linux
-- Python 3.10 o successivo
-- PyQt6 e `requests`
-- Per il tunnel MITM: `mitmproxy` e `certutil`/NSS
-- Privilegi amministrativi solo per applicare `/etc/hosts` o avviare il DNS
-  sulla porta 53
+- Python 3.10 or later
+- PyQt6 and `requests`
+- For the MITM tunnel: `mitmproxy` and `certutil`/NSS
+- Administrator privileges only to update `/etc/hosts` or run DNS on port 53
 
-Su Arch Linux:
+On Arch Linux:
 
 ```bash
 sudo pacman -S python-pyqt6 python-requests mitmproxy nss
 ```
 
-Su Debian o Ubuntu:
+On Debian or Ubuntu:
 
 ```bash
 sudo apt install python3-pyqt6 python3-requests mitmproxy libnss3-tools
 ```
 
-## Avvio
+## Start
 
 ```bash
 git clone https://github.com/buzzqw/midnh.git
@@ -44,27 +43,27 @@ cd midnh
 ./run.sh
 ```
 
-Lo script verifica PyQt6 e installa `requests` via `pip` se necessario.
+The launcher checks for PyQt6 and installs `requests` through `pip` if needed.
 
-## Uso
+## Usage
 
-1. Nel tab **Liste di blocco**, abilita le sorgenti desiderate e scaricale.
-2. Usa **Applica a /etc/hosts** per il blocco a livello di sistema, oppure
-   avvia il **DNS Server** e, se desiderato, impostalo come DNS di sistema.
-3. Aggiungi i domini che devono restare raggiungibili nella **Allowlist**.
-4. Avvia il **MITM Tunnel** solo se vuoi filtrare il traffico del browser
-   dedicato anche a livello HTTPS.
+1. In the **Block lists** tab, enable the desired sources and download them.
+2. Use **Apply to /etc/hosts** for system-wide blocking, or start the
+   **DNS Server** and optionally set it as the system DNS resolver.
+3. Add domains that must remain reachable to the **Allowlist**.
+4. Start the **MITM Tunnel** only when you want the dedicated browser's HTTPS
+   traffic to be filtered too.
 
-Il tunnel MITM genera e installa una CA locale nel profilo browser dedicato.
-Usalo solo su una macchina di cui controlli il browser e tieni presente che il
-proxy puo' ispezionare il traffico HTTPS di quel profilo.
+The MITM tunnel generates and installs a local CA in the dedicated browser
+profile. Use it only on a machine whose browser you control: the proxy can
+inspect that profile's HTTPS traffic.
 
-## Dati locali
+## Local Data
 
-Le cache delle liste, i backup di `/etc/hosts`, le statistiche DNS e le
-preferenze dell'utente restano locali e sono esclusi dal repository tramite
+List caches, `/etc/hosts` backups, DNS statistics, and user preferences remain
+local and are excluded from the repository through
 `.gitignore`.
 
-## Licenza
+## License
 
-Distribuito con licenza [European Union Public Licence v. 1.2](LICENSE).
+Distributed under the [European Union Public Licence v. 1.2](LICENSE).
