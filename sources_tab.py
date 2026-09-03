@@ -15,14 +15,15 @@ from PyQt6.QtCore import Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QFont, QColor
 
 from .blocklist import (BlocklistEngine, LISTS_CONF, ALLOWLIST_FILE,
-                        CUSTOM_FILE, TMP_DIR, BACKUP_DIR,
-                        HOSTS_FILE, REDIRECT_IP)
+                         CUSTOM_FILE, TMP_DIR, BACKUP_DIR,
+                         HOSTS_FILE, REDIRECT_IP, flush_dns_cache)
 
 # Blocchi gestiti da MIDnH o dal vecchio hostsman: vengono sempre
 # rimossi tutti prima di riscrivere, per evitare accumulo di blocchi
 # duplicati su applicazioni ripetute.
 HOSTS_BLOCK_RE = re.compile(
-    r'#>>> (?:HOSTSMAN|MIDNH) START.*?#>>> (?:HOSTSMAN|MIDNH) END\n?',
+    r'#>>> (?:HOSTSMAN|MIDNH) START.*?#>>> (?:HOSTSMAN|MIDNH) '
+    r'END(?:\r?\n|$)',
     re.DOTALL
 )
 HOSTS_HEADER_RE = re.compile(
@@ -125,9 +126,18 @@ class SourcesTab(QWidget):
         self.lbl_hosts_status.setStyleSheet("color: #aaa;")
         status_row.addWidget(self.lbl_hosts_status)
         status_row.addStretch()
-        self.btn_restore = QPushButton("Ripristina hosts originale")
-        self.btn_restore.clicked.connect(self._restore_hosts)
-        status_row.addWidget(self.btn_restore)
+        self.btn_quick_unblock = QPushButton("Sblocca navigazione")
+        self.btn_quick_unblock.setToolTip(
+            "Rimuove i blocchi MIDnH da /etc/hosts e svuota la cache DNS."
+        )
+        self.btn_quick_unblock.clicked.connect(self._clear_hosts_and_flush)
+        self.btn_quick_unblock.setStyleSheet(
+            "QPushButton{font-weight:bold;background:#8E5A00;color:white;"
+            "border-radius:4px;padding:6px 12px;}"
+            "QPushButton:hover{background:#A66A00;}"
+            "QPushButton:disabled{background:#555;color:#999;}"
+        )
+        status_row.addWidget(self.btn_quick_unblock)
         layout.addLayout(status_row)
 
         self.progress = QProgressBar()
@@ -399,61 +409,70 @@ class SourcesTab(QWidget):
                 f"bloccati (applicato il {status['timestamp']})"
             )
             self.lbl_hosts_status.setStyleSheet("color: #66BB6A;")
-            self.btn_restore.setEnabled(True)
         else:
             self.lbl_hosts_status.setText(
                 "Stato /etc/hosts: non applicato (nessun blocco MIDnH attivo)"
             )
             self.lbl_hosts_status.setStyleSheet("color: #aaa;")
-            self.btn_restore.setEnabled(False)
 
-    def _restore_hosts(self):
+    def _clear_hosts_and_flush(self):
         status = _read_hosts_status()
-        if not status["applied"]:
-            QMessageBox.information(
-                self, "Nulla da ripristinare",
-                "/etc/hosts non contiene blocchi MIDnH."
-            )
-            return
-
+        blocked_count = status["count"] if status["applied"] else 0
+        message = (
+            f"Rimuovere {blocked_count:,} domini bloccati da {HOSTS_FILE} e "
+            "svuotare la cache DNS?\n"
+            "Viene creato un backup automatico."
+            if status["applied"] else
+            "Non ci sono blocchi MIDnH gestiti in /etc/hosts.\n\n"
+            "Svuotare comunque la cache DNS?"
+        )
         r = QMessageBox.question(
-            self, "Conferma",
-            f"Rimuovere il blocco MIDnH da {HOSTS_FILE}?\n"
-            f"({status['count']:,} domini bloccati verranno rimossi)\n"
-            "Viene creato un backup automatico.",
-            QMessageBox.StandardButton.Yes |
-            QMessageBox.StandardButton.No
+            self, "Sblocca navigazione", message,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
         )
         if r != QMessageBox.StandardButton.Yes:
             return
 
-        try:
-            current = Path(HOSTS_FILE).read_text("utf-8", errors="ignore")
-        except Exception as e:
-            QMessageBox.critical(self, "Errore", str(e))
-            return
+        if status["applied"]:
+            try:
+                current = Path(HOSTS_FILE).read_text(
+                    "utf-8", errors="ignore"
+                )
+            except Exception as e:
+                QMessageBox.critical(self, "Errore", str(e))
+                return
 
-        bak_name = f"hosts.{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        new = _strip_managed_blocks(current)
+            bak_name = f"hosts.{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+            new = _strip_managed_blocks(current)
+            tmp = tempfile.NamedTemporaryFile(
+                mode="w", suffix=".hosts", delete=False
+            )
+            tmp.write(new)
+            tmp.close()
 
-        tmp = tempfile.NamedTemporaryFile(
-            mode="w", suffix=".hosts", delete=False
-        )
-        tmp.write(new)
-        tmp.close()
-
-        ok, out = _run_root_commands([
-            ["cp", HOSTS_FILE, str(BACKUP_DIR / bak_name)],
-            ["cp", tmp.name, HOSTS_FILE],
-        ], flush_dns=True)
-        try:
-            os.unlink(tmp.name)
-        except Exception:
-            pass
+            ok, out = _run_root_commands([
+                ["cp", HOSTS_FILE, str(BACKUP_DIR / bak_name)],
+                ["cp", tmp.name, HOSTS_FILE],
+            ], flush_dns=True)
+            try:
+                os.unlink(tmp.name)
+            except Exception:
+                pass
+        else:
+            # Anche senza blocchi hosts, una cache DNS precedente puo ancora
+            # contenere risposte negative o puntare a un indirizzo bloccato.
+            ok, out = flush_dns_cache()
 
         if ok:
-            self.log_signal.emit("Hosts ripristinato: blocco MIDnH rimosso.")
-            QMessageBox.information(self, "OK", "Hosts ripristinato.")
+            self.log_signal.emit(
+                "Navigazione sbloccata: hosts pulito e cache DNS svuotata."
+            )
+            QMessageBox.information(
+                self, "OK",
+                "Blocco hosts rimosso e cache DNS svuotata.\n\n"
+                "Se il DNS Server o il MITM Tunnel sono attivi, "
+                "possono continuare a filtrare il traffico."
+            )
             self._refresh_hosts_status()
         else:
             self.log_signal.emit(f"ERRORE: {out}")

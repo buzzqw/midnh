@@ -37,6 +37,8 @@ Open the **Block lists** tab to manage sources.
 3. Select **Download active lists** to download and parse the enabled sources.
 4. Use **Download + Apply** to download the lists and immediately update
    `/etc/hosts`.
+5. Use **Sblocca navigazione** to remove the MIDnH-managed hosts entries and
+   flush the system DNS cache without changing the configured lists.
 
 The application combines domains from all successfully downloaded sources and
 removes duplicates. A failed source does not prevent the other sources from
@@ -76,8 +78,10 @@ the system hosts file. It first creates a timestamped backup in
 
 - This method applies to programs that use the system hosts resolver.
 - It requires administrator authentication.
-- **Restore original hosts** removes only the MIDnH-managed section; it does
-  not overwrite unrelated hosts-file entries.
+- **Sblocca navigazione** removes only the MIDnH-managed section, does not
+  overwrite unrelated hosts-file entries, and flushes the DNS cache. It does
+  not stop the local DNS server or MITM tunnel, which can continue filtering
+  traffic while active.
 
 Flush the system DNS cache after making changes if an application keeps using
 an old resolution result.
