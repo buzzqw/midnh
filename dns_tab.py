@@ -448,11 +448,9 @@ class DnsTab(QWidget):
         if parsed.exists():
             blocklist_file.write_text(parsed.read_text())
         else:
-            self._log("Nessuna blocklist scaricata. Esegui 'Scarica liste' "
-                      "nel tab Liste di blocco prima di avviare.")
-            self.btn_start.setEnabled(True)
-            self.btn_start.setText("Avvia DNS Server (sudo)")
-            return
+            blocklist_file.write_text("", encoding="utf-8")
+            self._log("Nessuna blocklist attiva: il DNS verra avviato "
+                      "senza bloccare domini.")
 
         self._sync_allowlist_file()
 
